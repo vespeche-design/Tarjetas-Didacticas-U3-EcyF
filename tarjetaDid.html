@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarjetas Didácticas - Factores de Producción y Mercado</title>
+    
+    <style>
+        /* Estilos Generales */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f4f9;
+            margin: 0;
+            padding: 0; /* Eliminamos el padding general para que el banner ocupe todo el ancho */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* ************************************ */
+        /* NUEVOS ESTILOS DEL ENCABEZADO */
+        /* ************************************ */
+        
+        .top-banner {
+            width: 100%;
+            height: 150px; /* Altura fija para el banner */
+            background-image: url('https://isteec9013-infd.mendoza.edu.ar/aula/archivos/repositorio/14500/14653/imagen_incrustada1.png');
+            background-size: cover; /* Ajusta la imagen para cubrir el área */
+            background-position: center;
+            margin-bottom: 20px;
+        }
+
+        .page-header { 
+            width: 100%; 
+            max-width: 800px; 
+            text-align: center; /* Centramos el texto del título */
+            margin-bottom: 20px; 
+            padding: 0 20px; /* Añadimos padding para que no toque los bordes */
+        }
+
+        .header-title { 
+            font-size: 2.2em; /* Título más grande */
+            font-weight: 700; 
+            color: #1a1a1a; 
+            margin-bottom: 5px; 
+        }
+
+        .header-subtitle { 
+            font-size: 1.2em; /* Subtítulo más grande */
+            font-weight: 500;
+            color: #444; 
+            margin-bottom: 10px;
+        }
+        
+        .header-tag {
+            font-size: 1.0em;
+            color: #0b57d0; /* Color azul para destacar la etiqueta Tarjetas Didácticas */
+            font-weight: bold;
+        }
+
+        /* MEJORA DE VISIBILIDAD DE INSTRUCCIONES */
+        .user-instructions { 
+            font-size: 1.0em; 
+            color: #333; /* Color más oscuro para mejor lectura */
+            margin-bottom: 40px; 
+            text-align: center; 
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            font-weight: bold; /* Texto en negrita para énfasis */
+        }
+
+        /* ************************************ */
+        /* ESTILOS DE LA TARJETA (RESTO DEL CÓDIGO) */
+        /* ************************************ */
+
+        /* Contenedor Principal (Flexbox para centrado y flechas) */
+        .flashcard-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            padding: 0 40px;
+            box-sizing: border-box;
+            perspective: 1000px; 
+        }
+
+        /* Contenedor de la Tarjeta (Efecto de brillo/degradado) */
+        .flashcard-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 3 / 4; 
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            background: radial-gradient(circle at 10% 90%, rgba(100, 150, 255, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 90% 10%, rgba(150, 255, 100, 0.2) 0%, transparent 50%);
+            padding: 10px;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        
+        /* Estado de volteo */
+        .flashcard-wrapper.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Caras de la tarjeta (pregunta y respuesta) */
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+            color: white;
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            box-sizing: border-box;
+        }
+
+        /* Estilos de la cara frontal (pregunta) */
+        .flashcard-front {
+            z-index: 2;
+        }
+
+        /* Estilos de la cara trasera (respuesta) */
+        .flashcard-back {
+            transform: rotateY(180deg);
+            background-color: #0b57d0; 
+        }
+        
+        /* Estilo para el contenido */
+        .flashcard-text {
+            font-size: 1.6em; 
+            font-weight: 500;
+            line-height: 1.5;
+            margin: 0;
+        }
+        
+        .flashcard-back .flashcard-text {
+            font-size: 1.2em;
+        }
+
+
+        /* Flechas de Navegación */
+        .nav-arrow {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1); 
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5em;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: background 0.3s, border 0.3s;
+        }
+
+        .nav-arrow:hover { background: rgba(255, 255, 255, 0.2); }
+        .left-arrow { left: 0; transform: translateX(-50%); }
+        .right-arrow { right: 0; transform: translateX(50%); }
+
+        /* Controles Inferiores */
+        .bottom-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 30px;
+            color: #888;
+            font-size: 0.85em;
+        }
+
+        .reset-button { color: #888; text-decoration: none; cursor: pointer; }
+        .reset-button:hover { color: #555; }
+
+        .slider-progress { flex-grow: 1; height: 4px; background-color: #e0e0e0; margin: 0 15px; position: relative; border-radius: 2px; }
+        
+        .slider-progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background-color: #4285F4;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Estilo para el botón "Ver respuesta" */
+        .view-answer-link {
+            color: #90CAF9; 
+            text-decoration: none;
+            font-size: 0.9em;
+            padding: 5px 10px;
+            border-bottom: 1px dashed #90CAF9;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .view-answer-link:hover {
+            color: #ffffff;
+            border-bottom: 1px solid #ffffff;
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="top-banner"></div>
+
+    <header class="page-header">
+        <h1 class="header-title">Economía y Finanzas</h1>
+        <h2 class="header-subtitle">Unidad 3 - Factores de Producción y Mercado</h2>
+        <p class="header-tag">Tarjetas Didácticas</p>
+    </header>
+
+    <p class="user-instructions">
+        **Instrucciones:** Presiona la tecla **Espacio** para voltear la tarjeta, o usa las teclas **&larr; / &rarr;** para navegar.
+    </p>
+
+    <div class="flashcard-container">
+        <button class="nav-arrow left-arrow" id="prev-card" aria-label="Tarjeta anterior">
+            &larr;
+        </button>
+
+        <div class="flashcard-wrapper" id="flashcard-wrapper">
+            <div class="flashcard-face flashcard-front" id="flashcard-front">
+                <p class="flashcard-text" id="question-text">Pregunta de Ejemplo</p>
+                <a href="#" class="view-answer-link" id="flip-button">Ver respuesta</a>
+            </div>
+            
+            <div class="flashcard-face flashcard-back" id="flashcard-back">
+                <p class="flashcard-text" id="answer-text">Respuesta de Ejemplo</p>
+            </div>
+        </div>
+
+        <button class="nav-arrow right-arrow" id="next-card" aria-label="Siguiente tarjeta">
+            &rarr;
+        </button>
+    </div>
+
+    <div class="bottom-controls">
+        <a href="#" class="reset-button" id="reset-button">Reiniciar</a>
+        
+        <div class="slider-progress">
+            <div class="slider-progress-fill" id="progress-bar"></div>
+        </div>
+        
+        <span id="card-counter">1 / 46 tarjetas</span>
+    </div>
+
+    <script>
+        // 1. Array de datos de las 46 tarjetas (Factores de Producción y Mercado)
+        const flashcardsData = [
+            {
+                question: "¿Cuáles son los tres pilares conceptuales centrales descritos para la clase sobre factores de producción y mercado?",
+                answer: "Tierra (Recursos naturales), Trabajo (Mano de obra y Capital humano), y Capital (Bienes de inversión)."
+            },
+            {
+                question: "¿Qué se considera 'Tierra' como factor de producción?",
+                answer: "Todos los recursos naturales que se utilizan en el proceso productivo, como suelo, agua, minerales, y recursos energéticos."
+            },
+            {
+                question: "¿Cuál es la recompensa o ingreso que recibe el factor 'Trabajo'?",
+                answer: "Salario o sueldo."
+            },
+            {
+                question: "¿Define el concepto de 'Capital Físico'?",
+                answer: "Los bienes de capital producidos por el hombre que se utilizan para producir otros bienes y servicios (máquinas, herramientas, edificios)."
+            },
+            {
+                question: "¿Qué es el 'Capital Humano' y por qué es importante?",
+                answer: "El valor de las habilidades, conocimientos, y experiencia de la fuerza laboral. Es clave para aumentar la productividad."
+            },
+            {
+                question: "¿Quién es el cuarto factor de producción, a menudo añadido a los tres clásicos?",
+                answer: "La Iniciativa Empresarial (o Emprendimiento), que organiza y combina los otros tres factores."
+            },
+            {
+                question: "¿Cuál es la función principal del mercado en una economía?",
+                answer: "Determinar precios y asignar recursos escasos de manera eficiente a través de la interacción de oferta y demanda."
+            },
+            {
+                question: "¿Cuál es la recompensa que recibe el factor 'Tierra' (recursos naturales)?",
+                answer: "Renta."
+            },
+            {
+                question: "¿Qué se entiende por 'Mercado de Factores'?",
+                answer: "El mercado donde se intercambian los factores productivos (Tierra, Trabajo, Capital) por sus respectivas remuneraciones."
+            },
+            {
+                question: "¿Cómo se diferencia el 'Mercado de Bienes y Servicios' del 'Mercado de Factores'?",
+                answer: "En el primero se compran productos finales; en el segundo, se compran o alquilan los recursos necesarios para producirlos."
+            },
+            {
+                question: "¿Cuál es la recompensa que recibe el factor 'Capital'?",
+                answer: "Intereses."
+            },
+            {
+                question: "¿Qué papel juega el 'Riesgo' en la Iniciativa Empresarial?",
+                answer: "Es el factor por el cual el empresario recibe la Ganancia (o Beneficio), compensando la incertidumbre de la inversión."
+            },
+            {
+                question: "¿Qué es la 'Productividad Marginal' de un factor?",
+                answer: "El aumento en la producción total que resulta de añadir una unidad adicional de ese factor, manteniendo los demás constantes."
+            },
+            {
+                question: "¿Qué es la 'Ley de los Rendimientos Decrecientes'?",
+                answer: "Si se añade una unidad de un factor manteniendo los demás fijos, el producto marginal de ese factor eventualmente disminuirá."
+            },
+            {
+                question: "¿Cuál es un ejemplo de 'Tierra' que no sea literalmente suelo?",
+                answer: "El espectro radioeléctrico o la ubicación geográfica exclusiva."
+            },
+            {
+                question: "¿Qué concepto se relaciona con la escasez de los factores de producción?",
+                answer: "La necesidad de elegir y la curva de Posibilidades de Producción (FPP)."
+            },
+            {
+                question: "¿Qué tipo de capital incluye las patentes y la tecnología?",
+                answer: "Capital Intangible o Tecnológico."
+            },
+            {
+                question: "¿Cómo influye la tecnología en el factor 'Trabajo'?",
+                answer: "Aumenta su productividad y, a menudo, exige nuevas habilidades (Capital Humano)."
+            },
+            {
+                question: "¿Qué define a un 'Mercado Competitivo' ideal?",
+                answer: "Muchos compradores y vendedores, y ningún agente individual tiene poder para influir en el precio."
+            },
+            {
+                question: "¿Qué ocurre cuando la Demanda supera a la Oferta en un mercado?",
+                answer: "Se produce escasez, lo que provoca un aumento del precio hasta alcanzar el equilibrio."
+            },
+            {
+                question: "¿Cuál es el concepto de 'Elasticidad-Precio de la Demanda'?",
+                answer: "Mide la sensibilidad de la cantidad demandada ante un cambio en el precio del bien."
+            },
+            {
+                question: "¿Qué es un 'Bien Sustitutivo' en el mercado?",
+                answer: "Un bien que puede consumirse en lugar de otro (ej. café y té). El aumento del precio de uno eleva la demanda del otro."
+            },
+            {
+                question: "¿Cómo se llama el punto donde la oferta y la demanda se cruzan?",
+                answer: "Precio y Cantidad de Equilibrio."
+            },
+            {
+                question: "¿Qué causa un desplazamiento de la curva de Oferta?",
+                answer: "Cambios en los costos de producción (precios de los factores) o tecnología."
+            },
+            {
+                question: "¿Qué causa un desplazamiento de la curva de Demanda?",
+                answer: "Cambios en el ingreso del consumidor, gustos, o precios de bienes relacionados."
+            },
+            {
+                question: "¿Qué es el 'Costo de Oportunidad' de usar un factor de producción?",
+                answer: "El valor del siguiente mejor uso alternativo al que se renuncia al usar ese factor."
+            },
+            {
+                question: "¿Menciona una característica del factor 'Trabajo' que lo hace único?",
+                answer: "Es el único factor que es inseparable de su dueño (el ser humano)."
+            },
+            {
+                question: "¿Cómo se relaciona la 'Inversión' con el factor Capital?",
+                answer: "La inversión es el acto de crear o adquirir nuevo capital físico (máquinas, infraestructura) para la producción futura."
+            },
+            {
+                question: "¿Qué es un 'Monopolio'?",
+                answer: "Una estructura de mercado con un solo vendedor que tiene control total sobre el precio."
+            },
+            {
+                question: "¿Qué es un 'Oligopolio'?",
+                answer: "Una estructura de mercado dominada por un pequeño número de grandes vendedores."
+            },
+            {
+                question: "¿Qué concepto describe el movimiento de una economía de la agricultura a la industria?",
+                answer: "Cambio Estructural de la Producción."
+            },
+            {
+                question: "¿Qué significa que la demanda de un bien sea 'inelástica'?",
+                answer: "Que la cantidad demandada no varía significativamente ante un cambio en el precio."
+            },
+            {
+                question: "¿Qué es la 'Frontera de Posibilidades de Producción' (FPP)?",
+                answer: "Un gráfico que muestra las combinaciones máximas de producción que una economía puede lograr con sus recursos y tecnología existentes."
+            },
+            {
+                question: "¿Cómo afecta el crecimiento del Capital Humano a la FPP?",
+                answer: "Desplaza la FPP hacia afuera, indicando un aumento en la capacidad productiva general de la economía."
+            },
+            {
+                question: "¿Cuál es el 'Salario Real'?",
+                answer: "El poder adquisitivo del salario nominal, ajustado por la inflación."
+            },
+            {
+                question: "¿Qué es una 'Externalidad' en el contexto del mercado?",
+                answer: "El efecto no compensado de las acciones de una persona sobre el bienestar de un tercero (ej. contaminación)."
+            },
+            {
+                question: "¿Qué se entiende por 'Capital Circulante'?",
+                answer: "Bienes intermedios que se consumen completamente en el proceso productivo (ej. materias primas)."
+            },
+            {
+                question: "¿Qué es el 'Flujo Circular de la Renta'?",
+                answer: "El modelo que ilustra cómo el dinero, los bienes y los factores de producción circulan entre hogares y empresas a través de los mercados."
+            },
+            {
+                question: "¿Cuál es el principal objetivo de un empresario en la economía clásica?",
+                answer: "Maximizar sus beneficios."
+            },
+            {
+                question: "¿Qué factor de producción es más afectado por la migración internacional?",
+                answer: "El factor Trabajo."
+            },
+            {
+                question: "¿Qué tipo de interés se paga por el uso del factor Capital?",
+                answer: "El precio de alquilar el dinero para comprar capital (tasa de interés)."
+            },
+            {
+                question: "¿Qué es el 'Producto Interno Bruto' (PIB) en relación con los factores?",
+                answer: "La suma de las remuneraciones pagadas a los factores productivos dentro de un país."
+            },
+            {
+                question: "¿Qué es el 'Mercado Negro'?",
+                answer: "Un mercado donde se intercambian bienes y servicios de forma ilegal o sin regulación estatal."
+            },
+            {
+                question: "¿Qué mide la 'Tasa de Desempleo'?",
+                answer: "La proporción de la fuerza laboral que está activamente buscando trabajo y no lo encuentra."
+            },
+            {
+                question: "¿Cómo se llama el proceso de convertir ideas en nuevos productos o procesos?",
+                answer: "Innovación Tecnológica."
+            },
+            {
+                question: "¿Qué describe la relación inversa entre precio y cantidad demandada?",
+                answer: "La Ley de la Demanda."
+            }
+        ];
+        
+        // 2. Variables de estado y elementos del DOM
+        let currentCardIndex = 0;
+        const totalCards = flashcardsData.length;
+
+        const wrapper = document.getElementById('flashcard-wrapper');
+        const questionText = document.getElementById('question-text');
+        const answerText = document.getElementById('answer-text');
+        const counter = document.getElementById('card-counter');
+        const progressBar = document.getElementById('progress-bar');
+        const nextButton = document.getElementById('next-card');
+        const prevButton = document.getElementById('prev-card');
+        const flipButton = document.getElementById('flip-button');
+        const resetButton = document.getElementById('reset-button');
+
+        // 3. Función para Voltear la tarjeta
+        function flipCard() {
+            wrapper.classList.toggle('is-flipped');
+        }
+
+        // 4. Función para Cargar el contenido de una tarjeta
+        function loadCard(index) {
+            if (index < 0 || index >= totalCards) {
+                return; 
+            }
+
+            if (wrapper.classList.contains('is-flipped')) {
+                setTimeout(() => {
+                    wrapper.classList.remove('is-flipped');
+                }, 300); 
+            } else {
+                wrapper.classList.remove('is-flipped');
+            }
+
+            currentCardIndex = index;
+            
+            questionText.textContent = flashcardsData[currentCardIndex].question;
+            answerText.textContent = flashcardsData[currentCardIndex].answer;
+            
+            counter.textContent = `${currentCardIndex + 1} / ${totalCards} tarjetas`;
+            progressBar.style.width = `${(currentCardIndex + 1) / totalCards * 100}%`;
+        }
+
+        // 5. Función de Navegación (Siguiente)
+        function nextCard() {
+            const nextIndex = Math.min(currentCardIndex + 1, totalCards - 1);
+            loadCard(nextIndex);
+        }
+
+        // 6. Función de Navegación (Anterior)
+        function prevCard() {
+            const prevIndex = Math.max(currentCardIndex - 1, 0);
+            loadCard(prevIndex);
+        }
+        
+        // 7. Función para Reiniciar
+        function resetCards() {
+            loadCard(0);
+        }
+
+
+        // 8. Configuración de Eventos (Event Listeners)
+        wrapper.addEventListener('click', flipCard);
+        
+        flipButton.addEventListener('click', (e) => {
+             e.preventDefault(); 
+             e.stopPropagation(); // Previene que el evento del wrapper se active también
+             flipCard();
+        });
+
+        nextButton.addEventListener('click', nextCard);
+        prevButton.addEventListener('click', prevCard);
+        
+        resetButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            resetCards();
+        });
+
+        // Eventos del teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Inicializar
+        loadCard(currentCardIndex);
+
+    </script>
+
+</body>
+</html>
